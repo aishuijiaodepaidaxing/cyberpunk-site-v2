@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>刘洋 ❤️ 金育竹</title>
+    <style>
+        /* 全局样式设置 */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(120deg, #fccb90 0%, #d57eeb 100%);
+            font-family: "Microsoft YaHei", "SimHei", cursive, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 背景画布，用于绘制飘动的小爱心 */
+        #bg-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+
+        /* 中心容器 */
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+        }
+
+        /* 核心：跳动的爱心 CSS 画法 */
+        .heart {
+            background-color: #ff3366;
+            display: inline-block;
+            height: 100px;
+            width: 100px;
+            margin: 0 10px;
+            position: relative;
+            transform: rotate(-45deg);
+            box-shadow: 0 0 40px #ff3366; /* 增加发光感 */
+            animation: beat 1.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        .heart:before,
+        .heart:after {
+            content: "";
+            background-color: #ff3366;
+            border-radius: 50%;
+            height: 100px;
+            position: absolute;
+            width: 100px;
+        }
+
+        .heart:before {
+            top: -50px;
+            left: 0;
+        }
+
+        .heart:after {
+            left: 50px;
+            top: 0;
+        }
+
+        /* 心跳动画帧 */
+        @keyframes beat {
+            0% { transform: scale(1) rotate(-45deg); }
+            10% { transform: scale(1.1) rotate(-45deg); }
+            20% { transform: scale(1) rotate(-45deg); }
+            30% { transform: scale(1.2) rotate(-45deg); }
+            40% { transform: scale(1) rotate(-45deg); }
+            100% { transform: scale(1) rotate(-45deg); }
+        }
+
+        /* 文字区域 */
+        .text-area {
+            margin-top: 80px;
+            color: #fff;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            animation: fadeIn 3s ease-in-out;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 0;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        p {
+            font-size: 1.2rem;
+            margin-top: 15px;
+            opacity: 0.9;
+        }
+
+        /* 特别的名字样式 */
+        .name {
+            font-weight: bold;
+            font-size: 2.8rem;
+            margin: 0 10px;
+        }
+
+        .male { color: #8fd3f4; text-shadow: 0 0 10px #8fd3f4;} /* 男生名字微蓝光 */
+        .female { color: #ff9a9e; text-shadow: 0 0 10px #ff9a9e;} /* 女生名字微粉光 */
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="container">
+        <div class="heart"></div>
+        
+        <div class="text-area">
+            <h1>
+                <span class="name male">刘洋</span> 
+                <span style="font-size: 1.5rem;">❤️</span> 
+                <span class="name female">金育竹</span>
+            </h1>
+            <p>怦然心动，只为你。</p>
+            <p>Every beat is for you.</p>
+        </div>
+    </div>
+
+    <script>
+        // 背景飘动小爱心的脚本
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        // 调整画布大小
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // 粒子类 (每一个飘动的小心心)
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = height + Math.random() * 100;
+                this.speed = 0.5 + Math.random() * 1.5;
+                this.size = 5 + Math.random() * 10;
+                this.opacity = 0.1 + Math.random() * 0.5;
+                this.swing = Math.random() * 2; // 左右摇摆幅度
+                this.swingStep = Math.random() * 0.1;
+                this.angle = 0;
+            }
+
+            update() {
+                this.y -= this.speed;
+                this.angle += this.swingStep;
+                this.x += Math.cos(this.angle) * 0.5; // 模拟飘动效果
+
+                // 如果飘出屏幕顶部，重置到底部
+                if (this.y < -50) {
+                    this.y = height + 50;
+                    this.x = Math.random() * width;
+                }
+            }
+
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = '#fff'; // 白色半透明，看起来像梦幻的光斑
+                
+                // 画心形路径
+                ctx.beginPath();
+                let topCurveHeight = this.size * 0.3;
+                ctx.moveTo(this.x, this.y + topCurveHeight);
+                // 贝塞尔曲线画心
+                ctx.bezierCurveTo(
+                    this.x, this.y, 
+                    this.x - this.size / 2, this.y, 
+                    this.x - this.size / 2, this.y + topCurveHeight
+                );
+                ctx.bezierCurveTo(
+                    this.x - this.size / 2, this.y + (this.size + topCurveHeight) / 2, 
+                    this.x, this.y + (this.size + topCurveHeight) / 2 + this.size * 0.2, 
+                    this.x, this.y + this.size
+                );
+                ctx.bezierCurveTo(
+                    this.x, this.y + (this.size + topCurveHeight) / 2 + this.size * 0.2, 
+                    this.x + this.size / 2, this.y + (this.size + topCurveHeight) / 2, 
+                    this.x + this.size / 2, this.y + topCurveHeight
+                );
+                ctx.bezierCurveTo(
+                    this.x + this.size / 2, this.y, 
+                    this.x, this.y, 
+                    this.x, this.y + topCurveHeight
+                );
+                ctx.fill();
+            }
+        }
+
+        // 初始化粒子
+        function init() {
+            for (let i = 0; i < 50; i++) { // 粒子数量
+                particles.push(new Particle());
+            }
+        }
+
+        // 动画循环
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        init();
+        animate();
+    </script>
+</body>
+</html>
